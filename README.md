@@ -12,7 +12,7 @@ omarchy theme install https://github.com/Adicodes270/omarchy-midnight-commit-the
 
 ## Intro animation
 
-Switching to the theme types `git checkout midnight-commit`, then builds the wallpaper out of code characters. Each wallpaper has its own clip.
+Switching to the theme types `git checkout midnight-commit`, then the camera dives into the blinking cursor, which opens up onto the wallpaper. It takes about 3.4 seconds, and each wallpaper has its own clip.
 
 ![Intro](extras/intro.gif)
 
