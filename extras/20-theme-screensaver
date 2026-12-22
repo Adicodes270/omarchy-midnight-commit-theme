@@ -1,0 +1,43 @@
+#!/bin/bash
+# Give a theme its own screensaver. A theme that ships screensaver.txt gets it as
+# the screensaver art while it is active, and the idle screensaver turned on if it
+# was off. Any other theme gets the user's own art and idle setting back.
+
+ours="$HOME/.local/state/omarchy/current/theme/screensaver.txt"
+live="$HOME/.config/omarchy/branding/screensaver.txt"
+config="$HOME/.config/omarchy/shell.json"
+state="$HOME/.local/state/omarchy/theme-screensaver"
+idle_seconds=150
+
+set_idle() (
+  source omarchy-shell-config
+  commit "$NORMALIZE | .idle = ((.idle // {}) + {screensaver: \$s})" --argjson s "$1"
+)
+
+# Undo the last themed screensaver, leaving anything the user changed since alone.
+if [[ -d $state ]]; then
+  if [[ ! -f $live ]] || cmp -s "$live" "$state/applied.txt"; then
+    if [[ -f $state/original.txt ]]; then
+      cp "$state/original.txt" "$live"
+    else
+      rm -f "$live"
+    fi
+  fi
+  if [[ ! -f $ours && -f $state/idle && $(jq -r '.idle.screensaver' "$config") == "$idle_seconds" ]]; then
+    set_idle "$(<"$state/idle")"
+  fi
+  [[ -f $ours ]] || rm -rf "$state"
+fi
+
+[[ -f $ours ]] || exit 0
+
+mkdir -p "$state" "${live%/*}"
+rm -f "$state/original.txt"
+[[ ! -f $live ]] || cp "$live" "$state/original.txt"
+cp "$ours" "$state/applied.txt"
+cp "$ours" "$live"
+if [[ ! -f $state/idle && $(jq -r '.idle.screensaver' "$config") == "0" ]]; then
+  echo 0 >"$state/idle"
+  set_idle "$idle_seconds"
+fi
+exit 0
